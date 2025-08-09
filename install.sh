@@ -43,8 +43,23 @@ if [ "${systemName}" = "Raspberry Pi" ] || [ "${systemName}" = "Orange Pi" ] || 
     installAptPackages "libatlas-base-dev libopenblas-dev libblas-dev"
     installAptPackages "liblapack-dev patchelf gfortran"
 
+    # Fix for lxml build failures on aarch64 when installing PaddleOCR dependencies.
+    # lxml>=5/6 may be built from source if no wheel is available on the mirror.
+    # Ensure system headers exist so a source build can succeed, and preinstall a
+    # compatible binary lxml for Python 3.8 to avoid building from source.
+    installAptPackages "libxml2-dev libxslt1-dev zlib1g-dev pkg-config"
+
     if [ "$oneStepPIP" = false ]; then
         installPythonPackagesByName "Cython six requests wheel pyyaml"
+        # Prefer a prebuilt wheel for Python 3.8 to avoid source builds on aarch64 mirrors.
+        if [ "${pythonVersion}" = "3.8" ]; then
+            installPythonPackagesByName "lxml==4.9.4" "lxml XML/HTML parser (preinstalled to avoid source build)"
+        fi
+    else
+        # When doing one-step pip, still try to mitigate lxml builds for Py3.8
+        if [ "${pythonVersion}" = "3.8" ]; then
+            installPythonPackagesByName "lxml==4.9.4" "lxml XML/HTML parser (preinstalled to avoid source build)"
+        fi
     fi
 
     "$venvPythonCmdPath" -m pip show paddlepaddle >/dev/null 2>/dev/null
@@ -68,6 +83,17 @@ if [ "${systemName}" = "Raspberry Pi" ] || [ "${systemName}" = "Orange Pi" ] || 
     # moduleInstallErrors= ...
 
 elif [ "${systemName}" = "Jetson" ]; then
+
+    # Ensure system headers for lxml in case a source build is needed by PaddleOCR deps
+    write "Ensuring system headers for lxml are present..." $color_info
+    sudo apt-get update -y >/dev/null 2>/dev/null
+    installAptPackages "libxml2-dev libxslt1-dev zlib1g-dev pkg-config"
+    writeLine "Done" $color_success
+
+    # For Python 3.8 on Jetson, preinstall a binary lxml to avoid building from source on aarch64
+    if [ "${pythonVersion}" = "3.8" ]; then
+        installPythonPackagesByName "lxml==4.9.4" "lxml XML/HTML parser (preinstalled to avoid source build)"
+    fi
 
     case "$pythonVersion" in
         "3.6") 
@@ -158,6 +184,11 @@ if [ "$os" = "macos" ]; then
         installPythonPackagesByName "opencv-python==4.5.5.64" "OpenCV 4.5, the Computer Vision library for Python"
     else
         installPythonPackagesByName "opencv-python"           "OpenCV, the Computer Vision library for Python"
+    fi
+
+    # Preinstall lxml to avoid source builds on macOS if PaddleOCR pulls it in
+    if [ "${pythonVersion}" = "3.8" ]; then
+        installPythonPackagesByName "lxml==4.9.4" "lxml XML/HTML parser (preinstalled to avoid source build)"
     fi
 fi
 
