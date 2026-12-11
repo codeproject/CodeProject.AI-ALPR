@@ -3,7 +3,7 @@
 
     "ALPR": {
       "Name": "License Plate Reader",
-      "Version": "3.4.0",
+      "Version": "3.4.1",
 
       "PublishingInfo" : {
         "Description": "Detects and readers single-line and multi-line license plates using YOLO object detection and the PaddleOCR toolkit",
@@ -88,7 +88,8 @@
           { "ModuleVersion": "3.3.2", "ServerVersionRange": [ "2.9.4", "" ], "ReleaseDate": "2024-11-26", "ReleaseNotes": "Support for dual Ubuntu/Debian install" },
           { "ModuleVersion": "3.3.3", "ServerVersionRange": [ "2.9.4", "" ], "ReleaseDate": "2024-11-29", "ReleaseNotes": "Corrections for CUDA 11.8" },
           { "ModuleVersion": "3.3.4", "ServerVersionRange": [ "2.9.4", "" ], "ReleaseDate": "2024-12-11", "ReleaseNotes": "Corrections for Linux arm64" },
-          { "ModuleVersion": "3.4.0", "ServerVersionRange": [ "2.9.4", "" ], "ReleaseDate": "2025-03-16", "ReleaseNotes": "Added PaddleOCR and License plate model training annotations" }
+          { "ModuleVersion": "3.4.0", "ServerVersionRange": [ "2.9.4", "" ], "ReleaseDate": "2025-03-16", "ReleaseNotes": "Added PaddleOCR and License plate model training annotations" },
+          { "ModuleVersion": "3.4.1", "ServerVersionRange": [ "2.9.4", "" ], "ReleaseDate": "2026-12-11", "ReleaseNotes": "Fixed Linux install on Python 3.8: updated PaddlePaddle to 2.6.2 and pinned lmdb, Cython and OpenCV" }
         ]
       },
 

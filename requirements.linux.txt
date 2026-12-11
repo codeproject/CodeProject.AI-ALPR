@@ -2,7 +2,19 @@
 
 numpy==1.23.3                   # Installing NumPy, a package for scientific computing
 
-paddlepaddle==2.6.0             # Installing PaddelPaddle, the Deep Learning platform
+paddlepaddle==2.6.2             # Installing PaddlePaddle, the Deep Learning platform
+
+## Pins for Python 3.8. These must come BEFORE paddleocr: the CodeProject.AI installer
+## installs one line at a time and skips any package already installed (at any version).
+## Without these, pip picks releases that break on 3.8:
+##  - lmdb 2.0-2.1.x ship no cp38 wheel and don't declare Requires-Python, so pip builds
+##    from source, giving 'undefined symbol: Py_SET_REFCNT' and then 'No module named cffi'
+##  - Cython 3.2.x aborts the interpreter when 'import paddle' loads paddle.utils.cpp_extension
+##  - imgaug pulls opencv-python-headless 5.x, which overwrites cv2 from opencv-python 4.6.0.66
+##    (the version paddleocr 2.7.0.3 requires)
+lmdb<2.0                        # Installing LMDB, the database used by PaddleOCR
+Cython<3.0                      # Installing Cython, needed by PaddlePaddle
+opencv-python-headless==4.6.0.66 # Installing OpenCV (headless), the Computer Vision library for Python
 
 ## We also need to specify the exact version for paddleocr in Linux because 
 ## v2.6.0.2 and 2.6.0.3 fail to build (lanms-neo fails to build, which is required)
