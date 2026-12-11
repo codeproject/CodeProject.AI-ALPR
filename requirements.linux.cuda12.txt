@@ -2,11 +2,24 @@
 
 numpy==1.23.3                   # Installing NumPy, a package for scientific computing
 
-paddlepaddle-gpu                # Installing PaddlePaddle, Parallel Distributed Deep Learning
+paddlepaddle-gpu==2.6.2         # Installing PaddlePaddle, Parallel Distributed Deep Learning
+
+## Pins for Python 3.8. These must come BEFORE paddleocr: the CodeProject.AI installer
+## installs one line at a time and skips any package already installed (at any version).
+## Without these, pip picks releases that break on 3.8:
+##  - lmdb 2.0-2.1.x ship no cp38 wheel and don't declare Requires-Python, so pip builds
+##    from source, giving 'undefined symbol: Py_SET_REFCNT' and then 'No module named cffi'
+##  - Cython 3.2.x aborts the interpreter when 'import paddle' loads paddle.utils.cpp_extension
+##  - imgaug pulls opencv-python-headless 5.x, which overwrites cv2 from opencv-python 4.6.0.66
+##    (the version paddleocr 2.7.0.3 requires)
+lmdb<2.0                        # Installing LMDB, the database used by PaddleOCR
+Cython<3.0                      # Installing Cython, needed by PaddlePaddle
+opencv-python-headless==4.6.0.66 # Installing OpenCV (headless), the Computer Vision library for Python
+opencv-python==4.6.0.66         # Installing OpenCV, the Computer Vision library for Python
+
 paddleocr==2.7.0.3              # Installing PaddleOCR, the OCR toolkit based on PaddlePaddle
 
 imutils                         # Installing imutils, the image utilities library
-opencv-python                   # Installing OpenCV, the Computer Vision library for Python
 
 CodeProject-AI-SDK              # Installing the CodeProject.AI SDK
 # end of file

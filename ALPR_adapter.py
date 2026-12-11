@@ -103,8 +103,8 @@ class ALPR_adapter(ModuleRunner):
             import paddle
             paddle.utils.run_check()
             return { "success": True, "message": "PaddlePaddle self test successful" }
-        except:
-            return { "success": False, "message": "PaddlePaddle self test failed" }
+        except Exception as ex:
+            return { "success": False, "message": f"PaddlePaddle self test failed: {ex}" }
 
 
 if __name__ == "__main__":
